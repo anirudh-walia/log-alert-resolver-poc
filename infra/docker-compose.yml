@@ -1,0 +1,66 @@
+services:
+  demo-app:
+    build:
+      context: ../demo-app
+    ports:
+      - "3000:3000"
+    volumes:
+      - demo-app-logs:/var/log/demo-app
+    command: sh -c "npm start 2>&1 | tee /var/log/demo-app/app.log"
+
+  loki:
+    image: grafana/loki:3.4.2
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - ./loki-config.yaml:/etc/loki/local-config.yaml
+      - loki-data:/loki
+
+  promtail:
+    image: grafana/promtail:3.4.2
+    volumes:
+      - ./promtail-config.yaml:/etc/promtail/config.yml
+      - demo-app-logs:/var/log/demo-app:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+      - demo-app
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_UNIFIED_ALERTING_ENABLED: "true"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+    depends_on:
+      - loki
+
+  orchestrator:
+    build:
+      context: ../orchestrator
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      AGENT_PROVIDER: ${AGENT_PROVIDER:-mock}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-google/gemma-2-9b-it:free}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      TRIAGE_SIGNING_SECRET: ${TRIAGE_SIGNING_SECRET:-dev-signing-secret-change-me}
+      PLATFORM_CONFIG: /app/config.yaml
+    volumes:
+      - orchestrator-data:/app/data
+    depends_on:
+      - demo-app
+
+volumes:
+  demo-app-logs:
+  loki-data:
+  orchestrator-data:

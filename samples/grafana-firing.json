@@ -1,0 +1,48 @@
+{
+  "receiver": "orchestrator-webhook",
+  "status": "firing",
+  "orgId": 1,
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "DemoAppError",
+        "service": "demo-app",
+        "severity": "critical",
+        "exception": "TypeError",
+        "endpoint": "/api/users/"
+      },
+      "annotations": {
+        "summary": "TypeError on /api/users/",
+        "description": "Cannot read properties of undefined (reading 'name') at GET /api/users/"
+      },
+      "startsAt": "2026-06-06T08:00:00.000Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "http://localhost:3001/alerting/grafana/demo-app-error-rate/view",
+      "fingerprint": "demo-app-typeerror-users",
+      "values": {
+        "logLine": "{\"level\":\"ERROR\",\"service\":\"demo-app\",\"exception\":\"TypeError\",\"endpoint\":\"/api/users/\",\"message\":\"Cannot read properties of undefined (reading 'name')\"}"
+      }
+    }
+  ],
+  "groupLabels": {
+    "alertname": "DemoAppError",
+    "service": "demo-app"
+  },
+  "commonLabels": {
+    "alertname": "DemoAppError",
+    "service": "demo-app",
+    "severity": "critical"
+  },
+  "commonAnnotations": {
+    "summary": "TypeError on /api/users/",
+    "description": "Cannot read properties of undefined (reading 'name')"
+  },
+  "externalURL": "http://localhost:3001/",
+  "version": "1",
+  "groupKey": "{}/{service=\"demo-app\"}:{alertname=\"DemoAppError\"}",
+  "truncatedAlerts": 0,
+  "title": "[FIRING:1] Demo App ERROR logs",
+  "state": "alerting",
+  "message": "TypeError on /api/users/"
+}

@@ -1,0 +1,30 @@
+server:
+  port: 8787
+  publicUrl: http://localhost:8787
+
+github:
+  tokenEnv: GITHUB_TOKEN
+
+agents:
+  provider: openrouter
+  model: google/gemma-2-9b-it:free
+  apiKeyEnv: OPENROUTER_API_KEY
+
+services:
+  demo-app:
+    repo: https://github.com/anirudh-walia/log-alert-resolver-poc
+    defaultBranch: main
+    issueLabels:
+      - auto-triage
+      - demo-app
+    assignees: []
+
+webhook:
+  grafanaSecretEnv: GRAFANA_WEBHOOK_SECRET
+
+store:
+  dbPath: ./data/triage.json
+
+signing:
+  secretEnv: TRIAGE_SIGNING_SECRET
+  tokenExpiryDays: 7

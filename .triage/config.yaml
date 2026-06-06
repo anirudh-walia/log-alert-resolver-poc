@@ -1,0 +1,7 @@
+service: demo-app
+searchPaths: ["demo-app/src/", "src/"]
+ignorePaths: ["node_modules/", "dist/", ".next/"]
+hints:
+  - "User endpoint errors are in demo-app/src/routes/users.ts"
+  - "Order validation is in demo-app/src/routes/orders.ts"
+defaultBranch: main

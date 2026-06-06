@@ -1,0 +1,228 @@
+{
+  "records": {
+    "85375586-19be-4267-b7e5-605a35e43f7e": {
+      "id": "85375586-19be-4267-b7e5-605a35e43f7e",
+      "service": "demo-app",
+      "repoUrl": "https://github.com/anirudh-walia/log-alert-resolver-poc",
+      "branch": "main",
+      "alert": {
+        "status": "firing",
+        "service": "demo-app",
+        "title": "[FIRING:1] Demo App ERROR logs",
+        "summary": "TypeError on /api/users/",
+        "description": "Cannot read properties of undefined (reading 'name') at GET /api/users/",
+        "fingerprint": "demo-app-typeerror-users",
+        "generatorUrl": "http://localhost:3001/alerting/grafana/demo-app-error-rate/view",
+        "labels": {
+          "alertname": "DemoAppError",
+          "service": "demo-app",
+          "severity": "critical",
+          "exception": "TypeError",
+          "endpoint": "/api/users/"
+        },
+        "raw": {
+          "receiver": "orchestrator-webhook",
+          "status": "firing",
+          "orgId": 1,
+          "alerts": [
+            {
+              "status": "firing",
+              "labels": {
+                "alertname": "DemoAppError",
+                "service": "demo-app",
+                "severity": "critical",
+                "exception": "TypeError",
+                "endpoint": "/api/users/"
+              },
+              "annotations": {
+                "summary": "TypeError on /api/users/",
+                "description": "Cannot read properties of undefined (reading 'name') at GET /api/users/"
+              },
+              "startsAt": "2026-06-06T08:00:00.000Z",
+              "endsAt": "0001-01-01T00:00:00Z",
+              "generatorURL": "http://localhost:3001/alerting/grafana/demo-app-error-rate/view",
+              "fingerprint": "demo-app-typeerror-users",
+              "values": {
+                "logLine": "{\"level\":\"ERROR\",\"service\":\"demo-app\",\"exception\":\"TypeError\",\"endpoint\":\"/api/users/\",\"message\":\"Cannot read properties of undefined (reading 'name')\"}"
+              }
+            }
+          ],
+          "groupLabels": {
+            "alertname": "DemoAppError",
+            "service": "demo-app"
+          },
+          "commonLabels": {
+            "alertname": "DemoAppError",
+            "service": "demo-app",
+            "severity": "critical"
+          },
+          "commonAnnotations": {
+            "summary": "TypeError on /api/users/",
+            "description": "Cannot read properties of undefined (reading 'name')"
+          },
+          "externalURL": "http://localhost:3001/",
+          "version": "1",
+          "groupKey": "{}/{service=\"demo-app\"}:{alertname=\"DemoAppError\"}",
+          "truncatedAlerts": 0,
+          "title": "[FIRING:1] Demo App ERROR logs",
+          "state": "alerting",
+          "message": "TypeError on /api/users/"
+        }
+      },
+      "rootCause": {
+        "summary": "Unhandled error in demo-app: TypeError on /api/users/",
+        "rootCause": "The users route does not validate empty or missing user IDs before calling findUser, causing TypeError when accessing user.name on undefined.",
+        "affectedFiles": [
+          {
+            "path": "demo-app/src/logger.js",
+            "lines": "10-20",
+            "reason": "Missing validation before user lookup"
+          }
+        ],
+        "evidence": [
+          "Cannot read properties of undefined (reading 'name') at GET /api/users/",
+          "demo-app/src/logger.js:11 export function logError(exception, fields = {}) {",
+          "demo-app/src/logger.js:13 log(\"ERROR\", {",
+          "demo-app/src/routes/orders.js:2 import { logError } from \"../logger.js\";"
+        ],
+        "confidence": "high"
+      },
+      "fixReport": {
+        "fixSummary": "Validate user ID before lookup and return 400 for invalid IDs",
+        "proposedChanges": [
+          {
+            "file": "demo-app/src/routes/users.js",
+            "description": "Add validation for empty/missing user id and return 404 when user not found",
+            "patch": "--- a/demo-app/src/routes/users.js\n+++ b/demo-app/src/routes/users.js\n@@ -8,14 +8,20 @@ router.get(\"/:id\", (req, res) => {\n   const requestId = req.headers[\"x-request-id\"] ?? crypto.randomUUID();\n   const { id } = req.params;\n \n-  // Bug: empty or whitespace id is not validated before use\n+  if (!id || !id.trim()) {\n+    return res.status(400).json({ error: \"User id is required\", requestId });\n+  }\n+\n   const userId = id.trim();\n   const user = findUser(userId);\n \n   if (!user) {\n-    const err = new TypeError(`Cannot read properties of undefined (reading 'name')`);\n-    logError(err, {\n-      requestId,\n-      endpoint: `/api/users/${id}`,\n-      userId,\n-    });\n-    return res.status(500).json({ error: \"Internal server error\", requestId });\n+    return res.status(404).json({ error: \"User not found\", requestId });\n   }\n \n   res.json({ id: user.id, name: user.name, requestId });\n"
+          }
+        ],
+        "testPlan": [
+          "GET /api/users/ with empty id returns 400",
+          "GET /api/users/999 returns 404",
+          "GET /api/users/1 returns 200"
+        ],
+        "risks": [
+          "Clients expecting 500 may need to handle 400/404"
+        ],
+        "estimatedEffort": "small"
+      },
+      "issueNumber": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "createdAt": "2026-06-06T08:44:12.203Z"
+    },
+    "1767d921-478f-49ae-b5e6-3b7f86f826d5": {
+      "id": "1767d921-478f-49ae-b5e6-3b7f86f826d5",
+      "service": "demo-app",
+      "repoUrl": "https://github.com/anirudh-walia/log-alert-resolver-poc",
+      "branch": "main",
+      "alert": {
+        "status": "firing",
+        "service": "demo-app",
+        "title": "[FIRING:1] Demo App ERROR logs",
+        "summary": "TypeError on /api/users/",
+        "description": "Cannot read properties of undefined (reading 'name') at GET /api/users/",
+        "fingerprint": "demo-app-typeerror-users",
+        "generatorUrl": "http://localhost:3001/alerting/grafana/demo-app-error-rate/view",
+        "labels": {
+          "alertname": "DemoAppError",
+          "service": "demo-app",
+          "severity": "critical",
+          "exception": "TypeError",
+          "endpoint": "/api/users/"
+        },
+        "raw": {
+          "receiver": "orchestrator-webhook",
+          "status": "firing",
+          "orgId": 1,
+          "alerts": [
+            {
+              "status": "firing",
+              "labels": {
+                "alertname": "DemoAppError",
+                "service": "demo-app",
+                "severity": "critical",
+                "exception": "TypeError",
+                "endpoint": "/api/users/"
+              },
+              "annotations": {
+                "summary": "TypeError on /api/users/",
+                "description": "Cannot read properties of undefined (reading 'name') at GET /api/users/"
+              },
+              "startsAt": "2026-06-06T08:00:00.000Z",
+              "endsAt": "0001-01-01T00:00:00Z",
+              "generatorURL": "http://localhost:3001/alerting/grafana/demo-app-error-rate/view",
+              "fingerprint": "demo-app-typeerror-users",
+              "values": {
+                "logLine": "{\"level\":\"ERROR\",\"service\":\"demo-app\",\"exception\":\"TypeError\",\"endpoint\":\"/api/users/\",\"message\":\"Cannot read properties of undefined (reading 'name')\"}"
+              }
+            }
+          ],
+          "groupLabels": {
+            "alertname": "DemoAppError",
+            "service": "demo-app"
+          },
+          "commonLabels": {
+            "alertname": "DemoAppError",
+            "service": "demo-app",
+            "severity": "critical"
+          },
+          "commonAnnotations": {
+            "summary": "TypeError on /api/users/",
+            "description": "Cannot read properties of undefined (reading 'name')"
+          },
+          "externalURL": "http://localhost:3001/",
+          "version": "1",
+          "groupKey": "{}/{service=\"demo-app\"}:{alertname=\"DemoAppError\"}",
+          "truncatedAlerts": 0,
+          "title": "[FIRING:1] Demo App ERROR logs",
+          "state": "alerting",
+          "message": "TypeError on /api/users/"
+        }
+      },
+      "rootCause": {
+        "summary": "Unhandled error in demo-app: TypeError on /api/users/",
+        "rootCause": "The users route does not validate empty or missing user IDs before calling findUser, causing TypeError when accessing user.name on undefined.",
+        "affectedFiles": [
+          {
+            "path": "demo-app/src/logger.js",
+            "lines": "10-20",
+            "reason": "Missing validation before user lookup"
+          }
+        ],
+        "evidence": [
+          "Cannot read properties of undefined (reading 'name') at GET /api/users/",
+          "demo-app/src/logger.js:11 export function logError(exception, fields = {}) {",
+          "demo-app/src/logger.js:13 log(\"ERROR\", {",
+          "demo-app/src/routes/orders.js:2 import { logError } from \"../logger.js\";"
+        ],
+        "confidence": "high"
+      },
+      "fixReport": {
+        "fixSummary": "Validate user ID before lookup and return 400 for invalid IDs",
+        "proposedChanges": [
+          {
+            "file": "demo-app/src/routes/users.js",
+            "description": "Add validation for empty/missing user id and return 404 when user not found",
+            "patch": "--- a/demo-app/src/routes/users.js\n+++ b/demo-app/src/routes/users.js\n@@ -8,14 +8,20 @@ router.get(\"/:id\", (req, res) => {\n   const requestId = req.headers[\"x-request-id\"] ?? crypto.randomUUID();\n   const { id } = req.params;\n \n-  // Bug: empty or whitespace id is not validated before use\n+  if (!id || !id.trim()) {\n+    return res.status(400).json({ error: \"User id is required\", requestId });\n+  }\n+\n   const userId = id.trim();\n   const user = findUser(userId);\n \n   if (!user) {\n-    const err = new TypeError(`Cannot read properties of undefined (reading 'name')`);\n-    logError(err, {\n-      requestId,\n-      endpoint: `/api/users/${id}`,\n-      userId,\n-    });\n-    return res.status(500).json({ error: \"Internal server error\", requestId });\n+    return res.status(404).json({ error: \"User not found\", requestId });\n   }\n \n   res.json({ id: user.id, name: user.name, requestId });\n"
+          }
+        ],
+        "testPlan": [
+          "GET /api/users/ with empty id returns 400",
+          "GET /api/users/999 returns 404",
+          "GET /api/users/1 returns 200"
+        ],
+        "risks": [
+          "Clients expecting 500 may need to handle 400/404"
+        ],
+        "estimatedEffort": "small"
+      },
+      "issueNumber": null,
+      "issueUrl": null,
+      "prNumber": null,
+      "prUrl": null,
+      "createdAt": "2026-06-06T08:44:12.457Z"
+    }
+  }
+}
