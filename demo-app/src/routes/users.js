@@ -30,6 +30,13 @@ function findUser(id) {
     "2": { id: "2", name: "Bob" },
   };
   return users[id];
-}
-
-export default router;
+ const userId = id.trim();
+ if (!userId) {
+   const err = new Error('Invalid user ID');
+   logError(err, {
+     requestId,
+     endpoint: `/api/users/${id}`,
+   });
+   return res.status(400).json({ error: 'Invalid user ID', requestId });
+ }
+ const user = findUser(userId);
